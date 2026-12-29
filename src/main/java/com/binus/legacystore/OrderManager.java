@@ -11,6 +11,7 @@ public class OrderManager {
     public List<Product> products = new ArrayList<>();
 
     private int nextOrderId = 1001;
+    private static final double TAX_RATE = 0.11;
 
     private EmailService emailService = new EmailService();
     private Logger logger = new Logger("[ORDER]");
@@ -114,7 +115,7 @@ Sementara FREESHIP tidak menambah diskon karena ongkir ditangani terpisah. */
             shipping = 0;
         }
 
-        double tax = (subtotal - discount) * 0.11;
+        double tax = (subtotal - discount) * TAX_RATE;
         double total = subtotal - discount + shipping + tax;
 
         if (!paymentProcessor.isSupportedPaymentType(paymentType)) {
@@ -206,12 +207,7 @@ Sementara FREESHIP tidak menambah diskon karena ongkir ditangani terpisah. */
             return false;
         }
 
-        for (OrderItem item : order.items) {
-            Product p = findProduct(item.productId);
-            if (p != null) {
-                p.stockQuantity += item.quantity;
-            }
-        }
+        restoreStock(order);
 
         Customer c = findCustomer(order.customerId);
         if (c != null) {
