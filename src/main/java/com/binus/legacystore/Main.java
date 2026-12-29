@@ -9,37 +9,41 @@ public class Main {
         OrderManager manager = new OrderManager();
 
         Customer alice = new Customer(1, "Alice Wijaya", "alice@example.com", 2);
+        alice.address = new Address();
         alice.phoneNumber = "0812-3456-7890";
-        alice.street = "Jl. Sudirman No. 1";
-        alice.city = "Jakarta";
-        alice.postalCode = "10220";
-        alice.country = "Indonesia";
+        alice.address.street = "Jl. Sudirman No. 1";
+        alice.address.city = "Jakarta";
+        alice.address.postalCode = "10220";
+        alice.address.country = "Indonesia";
         manager.addCustomer(alice);
 
         Customer bob = new Customer(2, "Bob Santoso", "bob@example.com", 3);
+        bob.address = new Address();
         bob.phoneNumber = "0813-1111-2222";
-        bob.street = "Jl. Thamrin No. 5";
-        bob.city = "Jakarta";
-        bob.postalCode = "10310";
-        bob.country = "Indonesia";
+        bob.address.street = "Jl. Thamrin No. 5";
+        bob.address.city = "Jakarta";
+        bob.address.postalCode = "10310";
+        bob.address.country = "Indonesia";
         manager.addCustomer(bob);
 
         Customer corp = new Customer(3, "PT Maju Jaya", "purchasing@majujaya.co.id", 4);
+        corp.address = new Address();
         corp.phoneNumber = "021-555-0000";
-        corp.street = "Jl. HR Rasuna Said Kav. 22";
-        corp.city = "Jakarta";
-        corp.postalCode = "12950";
-        corp.country = "Indonesia";
+        corp.address.street = "Jl. HR Rasuna Said Kav. 22";
+        corp.address.city = "Jakarta";
+        corp.address.postalCode = "12950";
+        corp.address.country = "Indonesia";
         corp.taxId = "01.234.567.8-901.000";
         corp.contactPerson = "Pak Budi";
         manager.addCustomer(corp);
 
         Customer reguler = new Customer(4, "Citra Dewi", "citra@example.com", 1);
+        reguler.address = new Address();
         reguler.phoneNumber = "0856-7777-8888";
-        reguler.street = "Jl. Margonda Raya No. 100";
-        reguler.city = "Depok";
-        reguler.postalCode = "16424";
-        reguler.country = "Indonesia";
+        reguler.address.street = "Jl. Margonda Raya No. 100";
+        reguler.address.city = "Depok";
+        reguler.address.postalCode = "16424";
+        reguler.address.country = "Indonesia";
         manager.addCustomer(reguler);
 
         manager.addProduct(new Product(101, "Laptop Gaming X1", 18500000, 1, 2.5, 10));

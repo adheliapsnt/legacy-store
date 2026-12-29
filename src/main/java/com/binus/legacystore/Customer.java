@@ -10,10 +10,7 @@ public class Customer {
     public String email;
     public String phoneNumber;
 
-    public String street;
-    public String city;
-    public String postalCode;
-    public String country;
+    public Address address;
 
     public int customerType;
 
