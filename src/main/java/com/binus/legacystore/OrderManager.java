@@ -14,7 +14,10 @@ public class OrderManager {
 
     private EmailService emailService = new EmailService();
     private Logger logger = new Logger("[ORDER]");
+    private PaymentProcessor paymentProcessor = new PaymentProcessor();
 
+    //kebanyakkan parameter (long parameter list) -> Introduce Parameter Object
+    //solusi:  ngelompokkin parameter yg berkaitan jadi satu objek
     public Order createOrder(int customerId,
                              Map<Integer, Integer> productQuantities,
                              String paymentType,
@@ -79,70 +82,50 @@ public class OrderManager {
             return null;
         }
 
-        double discount = 0;
-        if (customer.customerType == 1) {
-            discount = 0;
-        } else if (customer.customerType == 2) {
-            discount = subtotal * 0.05;
-        } else if (customer.customerType == 3) {
-            discount = subtotal * 0.10;
-            if (subtotal > 1000000) {
-                discount = subtotal * 0.15;
-            }
-        } else if (customer.customerType == 4) {
-            discount = subtotal * 0.08;
-            if (subtotal > 5000000) {
-                discount = subtotal * 0.12;
-            }
+        double discount = DiscountFactory.getDiscount(customer.customerType).calculate(subtotal);
+
+        /*Sebelum dipindahkan, perhatikan ada 3 hal yang perlu dipertahankan:
+1. Pengecekan couponCode != null dan tidak kosong.
+2. Diskon DISKON10 dan DISKON20 dihitung dari subtotal.
+3. NEWUSER hanya mendapat diskon jika tahun bergabung customer sama dengan tahun sekarang. 
+Sementara FREESHIP tidak menambah diskon karena ongkir ditangani terpisah. */
+        
+        CouponStrategy coupon = CouponFactory.getCoupon(couponCode);
+
+        double couponDiscount = 0;
+
+        if (coupon != null) {
+            couponDiscount = coupon.calculate(subtotal, customer.yearJoined, customer.customerType);
         }
 
-        if (couponCode != null && !couponCode.isEmpty()) {
-            if (couponCode.equals("DISKON10")) {
-                discount += subtotal * 0.10;
-            } else if (couponCode.equals("DISKON20")) {
-                discount += subtotal * 0.20;
-            } else if (couponCode.equals("FREESHIP")) {
-                // free shipping handled below
-            } else if (couponCode.equals("NEWUSER")) {
-                if (customer.yearJoined == Calendar.getInstance().get(Calendar.YEAR)) {
-                    discount += subtotal * 0.15;
-                }
-            }
-        }
+        discount += couponDiscount;
+
+        ShippingStrategy strategy = ShippingFactory.getStrategy(shippingMethod);
 
         double shipping = 0;
-        if (shippingMethod.equals("REGULAR")) {
-            shipping = totalWeight * 5000;
-            if (shipping < 15000) shipping = 15000;
-        } else if (shippingMethod.equals("EXPRESS")) {
-            shipping = totalWeight * 10000;
-            if (shipping < 25000) shipping = 25000;
-        } else if (shippingMethod.equals("OVERNIGHT")) {
-            shipping = totalWeight * 20000;
-            if (shipping < 50000) shipping = 50000;
-        } else if (shippingMethod.equals("PICKUP")) {
-            shipping = 0;
+
+        if (strategy != null) {
+            shipping = strategy.calculate(totalWeight);
+        }   else  {
+            logger.log("Unknown shipping method: " + shippingMethod);
         }
-        if (couponCode != null && couponCode.equals("FREESHIP")) {
+
+        if ("FREESHIP".equals(couponCode)) {
             shipping = 0;
         }
 
         double tax = (subtotal - discount) * 0.11;
         double total = subtotal - discount + shipping + tax;
 
-        boolean paymentSuccess = false;
-        if (paymentType.equals("CASH")) {
-            paymentSuccess = true;
-        } else if (paymentType.equals("CREDIT_CARD")) {
-            paymentSuccess = total <= 100000000;
-        } else if (paymentType.equals("BANK_TRANSFER")) {
-            paymentSuccess = true;
-        } else if (paymentType.equals("E_WALLET")) {
-            paymentSuccess = total <= 20000000;
-        } else {
+        if (!paymentProcessor.isSupportedPaymentType(paymentType)) {
             logger.log("Unknown payment type: " + paymentType);
+            restoreStock(order);
             return null;
         }
+
+        boolean paymentSuccess = paymentProcessor.processPayment(
+            paymentType, customer, total
+        );
 
         if (!paymentSuccess) {
             restoreStock(order);
