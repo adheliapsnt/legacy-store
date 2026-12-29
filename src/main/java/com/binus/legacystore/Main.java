@@ -54,25 +54,25 @@ public class Main {
         aliceCart.put(101, 1);
         aliceCart.put(102, 2);
         Order aliceOrder = manager.createOrder(
-            1, aliceCart, "CREDIT_CARD", "REGULAR", null, false, null);
+            1, aliceCart, "CREDIT_CARD", "REGULAR", null, new GiftDetail(false, null));
 
         Map<Integer, Integer> bobCart = new HashMap<>();
         bobCart.put(103, 2);
         bobCart.put(201, 1);
         Order bobOrder = manager.createOrder(
-            2, bobCart, "E_WALLET", "EXPRESS", "DISKON10", false, null);
+            2, bobCart, "E_WALLET", "EXPRESS", "DISKON10", new GiftDetail(false, null));
 
         Map<Integer, Integer> corpCart = new HashMap<>();
         corpCart.put(201, 10);
         corpCart.put(202, 10);
         manager.createOrder(
-            3, corpCart, "BANK_TRANSFER", "OVERNIGHT", null, false, null);
+            3, corpCart, "BANK_TRANSFER", "OVERNIGHT", null, new GiftDetail(false, null));
 
         Map<Integer, Integer> citraCart = new HashMap<>();
         citraCart.put(301, 1);
         citraCart.put(401, 2);
         Order citraOrder = manager.createOrder(
-            4, citraCart, "CASH", "PICKUP", null, true, "Happy birthday!");
+            4, citraCart, "CASH", "PICKUP", null, new GiftDetail(true, "Happy birthday!"));
 
         Invoice invoice = new Invoice();
         if (aliceOrder != null) {

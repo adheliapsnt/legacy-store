@@ -1,7 +1,6 @@
 package com.binus.legacystore;
 
 import java.util.ArrayList;
-import java.util.Calendar;
 import java.util.List;
 import java.util.Map;
 
@@ -20,17 +19,11 @@ public class OrderManager {
                              Map<Integer, Integer> productQuantities,
                              String paymentType,
                              String shippingMethod,
-                             String couponCode,
-                             boolean isGift,
-                             String giftMessage) {
+                             String couponCode, GiftDetail giftDetail) {
 
-        Customer customer = null;
-        for (Customer c : customers) {
-            if (c.id == customerId) {
-                customer = c;
-                break;
-            }
-        }
+    //kelompok: customer, payment, gift, discount, quantity
+        Customer customer = findCustomer(customerId);
+
         if (customer == null) {
             logger.log("ERROR: Customer not found: " + customerId);
             return null;
@@ -51,17 +44,13 @@ public class OrderManager {
             int productId = entry.getKey();
             int quantity = entry.getValue();
 
-            Product product = null;
-            for (Product p : products) {
-                if (p.productId == productId) {
-                    product = p;
-                    break;
-                }
-            }
+            Product product = findProduct(productId);
+
             if (product == null) {
                 logger.log("Product not found: " + productId);
                 continue;
             }
+
             if (!product.isAvailable) {
                 logger.log("Product not available: " + product.name);
                 continue;
@@ -156,14 +145,7 @@ public class OrderManager {
         }
 
         if (!paymentSuccess) {
-            for (OrderItem item : order.items) {
-                for (Product p : products) {
-                    if (p.productId == item.productId) {
-                        p.stockQuantity += item.quantity;
-                        break;
-                    }
-                }
-            }
+            restoreStock(order);
             logger.log("Payment failed for order");
             return null;
         }
@@ -177,11 +159,11 @@ public class OrderManager {
         order.shippingMethod = shippingMethod;
         order.couponCode = couponCode;
         order.status = "PAID";
-        order.isGift = isGift;
-        order.giftMessage = giftMessage;
+        order.isGift = giftDetail.isGift;
+        order.giftMessage = giftDetail.giftMessage;
 
         customer.totalSpent += total;
-        customer.orderHistory.add(order.orderId);
+        customer.addToOrderHistory(order.orderId);
 
         orders.add(order);
 
@@ -189,6 +171,16 @@ public class OrderManager {
 
         logger.log("Order created: " + order.orderId + " for " + customer.name);
         return order;
+    }
+
+    private void restoreStock(Order order) {
+        for (OrderItem item : order.items) {
+            Product product = findProduct(item.productId);
+
+            if (product != null) {
+                product.stockQuantity += item.quantity;
+            }
+        }
     }
 
     public void addCustomer(Customer c) {
