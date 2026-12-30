@@ -1,25 +1,22 @@
 package com.binus.legacystore;
 
-public class DiscountCalculator {
+import java.util.Map;
 
-    public double calculateCustomerDiscount(Customer customer, double subtotal) {
-        double discount = 0;
-        if (customer.customerType == 1) {
-            discount = 0;
-        } else if (customer.customerType == 2) {
-            discount = subtotal * 0.05;
-        } else if (customer.customerType == 3) {
-            discount = subtotal * 0.10;
-            if (subtotal > 1000000) {
-                discount = subtotal * 0.15;
-            }
-        } else if (customer.customerType == 4) {
-            discount = subtotal * 0.08;
-            if (subtotal > 5000000) {
-                discount = subtotal * 0.12;
-            }
-        }
-        return discount;
+public class DiscountCalculator {
+    private static final DiscountStrategy DEFAULT_STRATEGY = new NoDiscount();
+
+    private static final Map<Integer, DiscountStrategy> CUSTOMER_STRATEGIES = Map.of(
+        SystemConstants.CUSTOMER_REGULAR, DEFAULT_STRATEGY,
+        SystemConstants.CUSTOMER_MEMBER, new MemberDiscount(),
+        SystemConstants.CUSTOMER_VIP, new VIPDiscount(),
+        SystemConstants.CUSTOMER_CORPORATE, new CorporateDiscount()
+    );
+
+    public static double calculateCustomerDiscount(Customer customer, double subtotal) {
+        DiscountStrategy strategy = CUSTOMER_STRATEGIES.getOrDefault(
+            customer.customerType, DEFAULT_STRATEGY
+        );
+        return strategy.calculate(subtotal);
     }
 
     public double calculateCouponDiscount(String couponCode, double subtotal, Customer customer) {

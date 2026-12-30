@@ -83,13 +83,8 @@ public class OrderManager {
             return null;
         }
 
-        double discount = DiscountFactory.getDiscount(customer.customerType).calculate(subtotal);
-
-        /*Sebelum dipindahkan, perhatikan ada 3 hal yang perlu dipertahankan:
-1. Pengecekan couponCode != null dan tidak kosong.
-2. Diskon DISKON10 dan DISKON20 dihitung dari subtotal.
-3. NEWUSER hanya mendapat diskon jika tahun bergabung customer sama dengan tahun sekarang. 
-Sementara FREESHIP tidak menambah diskon karena ongkir ditangani terpisah. */
+        // Design Pattern Strategy Discount 
+        double discount = DiscountCalculator.calculateCustomerDiscount(customer, subtotal);
         
         CouponStrategy coupon = CouponFactory.getCoupon(couponCode);
 
