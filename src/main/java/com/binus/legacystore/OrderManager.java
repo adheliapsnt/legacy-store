@@ -87,12 +87,10 @@ public class OrderManager {
 
         double discount = discountCalculator.calculateCustomerDiscount(customer, subtotal);
         
-        CouponStrategy coupon = CouponFactory.getCoupon(couponCode);
-        double couponDiscount = 0;
-        if (coupon != null) {
-            couponDiscount = coupon.calculate(subtotal, customer.yearJoined, customer.customerType);
-        }
-        discount += couponDiscount;
+        DiscountCalculator calc = new DiscountCalculator();
+        double coupon = calc.calculateCouponDiscount(couponCode, subtotal, customer);
+
+        discount += coupon;
 
         double shipping = 0;
         if (shippingCalculator.isSupported(shippingMethod)) {

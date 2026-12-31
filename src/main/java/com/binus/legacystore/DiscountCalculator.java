@@ -23,28 +23,21 @@ public class DiscountCalculator {
         if (couponCode == null || couponCode.isEmpty()) return 0;
 
         if (couponCode.equals("DISKON10")) {
-            return subtotal * 0.10;
+            return subtotal * SystemConstants.COUPON_DISKON10;
         } else if (couponCode.equals("DISKON20")) {
-            return subtotal * 0.20;
+            return subtotal * SystemConstants.COUPON_DISKON20;
         } else if (couponCode.equals("FREESHIP")) {
             return 0;
         } else if (couponCode.equals("NEWUSER")) {
-            if (customer.yearJoined == java.util.Calendar.getInstance().get(java.util.Calendar.YEAR)) {
-                return subtotal * 0.15;
-            }
-            return 0;
+            int currentYear = java.util.Calendar.getInstance().get(java.util.Calendar.YEAR);
+            return customer.yearJoined == currentYear ? subtotal * SystemConstants.COUPON_NEWUSER : 0;
         } else if (couponCode.equals("VIPONLY")) {
-            if (customer.customerType == 3) {
-                return subtotal * 0.25;
-            }
-            return 0;
+        	return customer.customerType == 3 ? subtotal * SystemConstants.COUPON_VIPONLY : 0;
         } else if (couponCode.equals("CORPORATE5")) {
-            if (customer.customerType == 4) {
-                return subtotal * 0.05;
-            }
-            return 0;
+        	return customer.customerType == 4 ? subtotal * SystemConstants.COUPON_CORPORATES : 0;
+        } else {
+        	return 0;
         }
-        return 0;
     }
 
     public double calculateTotalDiscount(Customer customer, double subtotal, String couponCode) {

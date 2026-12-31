@@ -30,6 +30,12 @@ public class SystemConstants {
     public static final double OVERNIGHT_SHIPPING_RATE = 20_000;
     public static final double OVERNIGHT_MIN_SHIPPING = 50_000;
     public static final double DEFAULT_SHIPPING_RATE = 5_000;
+    
+    public static final double COUPON_DISKON10 = 0.10;
+    public static final double COUPON_DISKON20 = 0.20;
+    public static final double COUPON_NEWUSER = 0.15;
+    public static final double COUPON_VIPONLY = 0.25;
+    public static final double COUPON_CORPORATES = 0.05;
 
     public static final int MAX_CART_ITEMS = 100;
     public static final int MAX_RETRY_ATTEMPTS = 3;
