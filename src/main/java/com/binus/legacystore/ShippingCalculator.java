@@ -1,26 +1,32 @@
 package com.binus.legacystore;
 
+import java.util.Map;
+
 public class ShippingCalculator {
+    private static final ShippingStrategy DEFAULT_SHIPPING =  new DefaultShipping();
 
-    public double calculateShipping(String method, double totalWeight) {
-        double cost = 0;
-        if (method.equals("REGULAR")) {
-            cost = totalWeight * 5000;
-            if (cost < 15000) cost = 15000;
-        } else if (method.equals("EXPRESS")) {
-            cost = totalWeight * 10000;
-            if (cost < 25000) cost = 25000;
-        } else if (method.equals("OVERNIGHT")) {
-            cost = totalWeight * 20000;
-            if (cost < 50000) cost = 50000;
-        } else if (method.equals("PICKUP")) {
-            cost = 0;
-        } else {
-            cost = totalWeight * 5000;
+    private static final Map<String, ShippingStrategy> STRATEGIES = Map.of(
+    		"REGULAR", new RegularShipping(),
+    		"EXPRESS", new ExpressShipping(),
+            "OVERNIGHT", new OvernightShipping(),
+            "PICKUP", new PickupShipping()
+    		);
+
+    public boolean isSupported(String shippingMethod) {
+    	return shippingMethod != null && STRATEGIES.containsKey(shippingMethod);
+    	}
+
+    public ShippingStrategy getStrategy(String shippingMethod) {
+        if (shippingMethod == null) {
+            return DEFAULT_SHIPPING;
         }
-        return cost;
+        return STRATEGIES.getOrDefault(shippingMethod, DEFAULT_SHIPPING);
     }
-
+    
+    public double calculateShipping(String shippingMethod, double totalWeight) {
+        return getStrategy(shippingMethod).calculate(totalWeight);
+    }
+    
     public double calculateShippingForOrder(Order order, java.util.List<Product> productCatalog) {
         double totalWeight = 0;
         for (OrderItem item : order.items) {
@@ -33,7 +39,7 @@ public class ShippingCalculator {
         }
         return calculateShipping(order.shippingMethod, totalWeight);
     }
-
+    
     public double calculateShippingDetailed(String method, double weight,
                                             String originCity, String destCity,
                                             String destCountry, boolean expedited,

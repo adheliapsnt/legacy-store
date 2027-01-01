@@ -16,6 +16,8 @@ public class OrderManager {
     private EmailService emailService = new EmailService();
     private Logger logger = new Logger("[ORDER]");
     private PaymentProcessor paymentProcessor = new PaymentProcessor();
+    private DiscountCalculator discountCalculator = new DiscountCalculator();  // Design Pattern Strategy Discount 
+    private ShippingCalculator shippingCalculator = new ShippingCalculator();  // Design Pattern Strategy Shipping 
 
     //kebanyakkan parameter (long parameter list) -> Introduce Parameter Object
     //solusi:  ngelompokkin parameter yg berkaitan jadi satu objek
@@ -83,46 +85,26 @@ public class OrderManager {
             return null;
         }
 
-        double discount = DiscountFactory.getDiscount(customer.customerType).calculate(subtotal);
-
-        /*Sebelum dipindahkan, perhatikan ada 3 hal yang perlu dipertahankan:
-1. Pengecekan couponCode != null dan tidak kosong.
-2. Diskon DISKON10 dan DISKON20 dihitung dari subtotal.
-3. NEWUSER hanya mendapat diskon jika tahun bergabung customer sama dengan tahun sekarang. 
-Sementara FREESHIP tidak menambah diskon karena ongkir ditangani terpisah. */
+        double discount = discountCalculator.calculateCustomerDiscount(customer, subtotal);
         
-        CouponStrategy coupon = CouponFactory.getCoupon(couponCode);
+        DiscountCalculator calc = new DiscountCalculator();
+        double coupon = calc.calculateCouponDiscount(couponCode, subtotal, customer);
 
-        double couponDiscount = 0;
-
-        if (coupon != null) {
-            couponDiscount = coupon.calculate(subtotal, customer.yearJoined, customer.customerType);
-        }
-
-        discount += couponDiscount;
-
-        ShippingStrategy strategy = ShippingFactory.getStrategy(shippingMethod);
+        discount += coupon;
 
         double shipping = 0;
-
-        if (strategy != null) {
-            shipping = strategy.calculate(totalWeight);
-        }   else  {
+        if (shippingCalculator.isSupported(shippingMethod)) {
+            shipping = shippingCalculator.calculateShipping(shippingMethod, totalWeight);
+        } else {
             logger.log("Unknown shipping method: " + shippingMethod);
         }
 
         if ("FREESHIP".equals(couponCode)) {
             shipping = 0;
         }
-
+        
         double tax = (subtotal - discount) * TAX_RATE;
         double total = subtotal - discount + shipping + tax;
-
-        if (!paymentProcessor.isSupportedPaymentType(paymentType)) {
-            logger.log("Unknown payment type: " + paymentType);
-            restoreStock(order);
-            return null;
-        }
 
         boolean paymentSuccess = paymentProcessor.processPayment(
             paymentType, customer, total
