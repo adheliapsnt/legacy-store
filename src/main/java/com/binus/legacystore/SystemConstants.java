@@ -36,6 +36,9 @@ public class SystemConstants {
     public static final double COUPON_NEWUSER = 0.15;
     public static final double COUPON_VIPONLY = 0.25;
     public static final double COUPON_CORPORATES = 0.05;
+    
+    public static final double CREDIT_CARD_LIMIT = 100_000_000;
+    public static final double E_WALLET_LIMIT = 20_000_000;
 
     public static final int MAX_CART_ITEMS = 100;
     public static final int MAX_RETRY_ATTEMPTS = 3;

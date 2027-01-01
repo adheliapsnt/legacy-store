@@ -106,12 +106,6 @@ public class OrderManager {
         double tax = (subtotal - discount) * TAX_RATE;
         double total = subtotal - discount + shipping + tax;
 
-        if (!paymentProcessor.isSupportedPaymentType(paymentType)) {
-            logger.log("Unknown payment type: " + paymentType);
-            restoreStock(order);
-            return null;
-        }
-
         boolean paymentSuccess = paymentProcessor.processPayment(
             paymentType, customer, total
         );
